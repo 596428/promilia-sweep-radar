@@ -385,7 +385,7 @@ class App:
             s = sw.steps[tgt]
             dist = np.hypot(s["lat"] - lat, s["lng"] - lng) / reg.upm
             left = int((~(scanned | skipped))[sw.resp[tgt]].sum())
-            how = f"텔레포트 {s['teleport']['name']} 이용 가능 · " if s["mode"] == "teleport" and dist > 300 else ""
+            how = "텔레포트 이용 · " if s["mode"] == "teleport" and dist > 300 else ""
             txt = f"다음 #{tgt + 1}/{len(sw.steps)} · {how}{dist:.0f}m · 남은 서식지 {left}"
         else:
             txt = f"스윕 완료 · 스캔 {int(scanned.sum())}/{len(scanned)} · 건너뜀 {int(skipped.sum())}"
