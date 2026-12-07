@@ -1,0 +1,18 @@
+[
+ {
+  "code": "xysg",
+  "map": "tc-100000",
+  "name": "新芽山谷",
+  "ko": "새싹 골짜기",
+  "tiles": "xysg",
+  "unitsPerMeter": 3.901
+ },
+ {
+  "code": "fls",
+  "map": "tc-101000",
+  "name": "弗利斯城邦",
+  "ko": "플리스 성방",
+  "tiles": "fls",
+  "unitsPerMeter": 3.2768
+ }
+]
