@@ -82,6 +82,8 @@
     const tpCost = o.tpPenaltySec * v;
     const tpNear = p => { let k = -1, bd = Infinity; teleports.forEach((t, i) => { const d = d2(t, p); if (d < bd) { bd = d; k = i; } }); return { k, d: bd }; };
     const required = new Uint8Array(n).fill(1);
+    // per-habitat planning radius: a habitat may carry `reach` (m) to be passed closer than the scan band (e.g. a boss)
+    const Rj = Float64Array.from(clusters, c => (c.reach != null ? Math.min(R, c.reach) : R));
 
     function legsFor(W) {          // W: station points in ride order
       return W.map((w, i) => {
@@ -89,7 +91,7 @@
         return tpCost + tp.d < ride ? { a: teleports[tp.k], b: w, tp: tp.k, mode: 'teleport' } : { a: prev, b: w, mode: 'move' };
       });
     }
-    const coverOf = legs => { const c = new Uint8Array(n); for (const L of legs) for (let j = 0; j < n; j++) if (!c[j] && segDist(clusters[j], L.a, L.b) <= R) c[j] = 1; return c; };
+    const coverOf = legs => { const c = new Uint8Array(n); for (const L of legs) for (let j = 0; j < n; j++) if (!c[j] && segDist(clusters[j], L.a, L.b) <= Rj[j]) c[j] = 1; return c; };
     const ok = c => { for (let j = 0; j < n; j++) if (required[j] && !c[j]) return false; return true; };
     const secs = (legs, tpSec) => legs.reduce((s, L) => s + d2(L.a, L.b), 0) / v + legs.filter(L => L.mode === 'teleport').length * tpSec;
     const penal = legs => secs(legs, o.tpPenaltySec);
@@ -98,10 +100,10 @@
       const c = Uint8Array.from(cov), add = [];
       for (;;) {
         let best = -1, bc = 0;
-        for (let i = 0; i < n; i++) { let k = 0; for (let j = 0; j < n; j++) if (required[j] && !c[j] && d2(clusters[i], clusters[j]) <= R) k++; if (k > bc) { bc = k; best = i; } }
+        for (let i = 0; i < n; i++) { let k = 0; for (let j = 0; j < n; j++) if (required[j] && !c[j] && d2(clusters[i], clusters[j]) <= Rj[j]) k++; if (k > bc) { bc = k; best = i; } }
         if (best < 0) break;
         add.push({ x: clusters[best].x, z: clusters[best].z });
-        for (let j = 0; j < n; j++) if (d2(clusters[best], clusters[j]) <= R) c[j] = 1;
+        for (let j = 0; j < n; j++) if (d2(clusters[best], clusters[j]) <= Rj[j]) c[j] = 1;
       }
       return add;
     }
@@ -120,7 +122,7 @@
         const legs = legsFor(W);
         const D = legs.map(L => Float64Array.from(clusters, p => segDist(p, L.a, L.b)));
         const cnt = new Int32Array(n);
-        for (const row of D) for (let j = 0; j < n; j++) if (row[j] <= R) cnt[j]++;
+        for (const row of D) for (let j = 0; j < n; j++) if (row[j] <= Rj[j]) cnt[j]++;
         for (let k = 0; k < W.length; k++) {
           const L0 = legs[k], L1 = k + 1 < W.length && legs[k + 1].mode === 'move' ? legs[k + 1] : null;
           const A = L0.a, Cn = L1 ? L1.b : null, w = W[k];
@@ -139,13 +141,13 @@
             let good = true;
             for (let j = 0; j < n && good; j++) {
               if (!required[j]) continue;
-              const c = cnt[j] - (D[k][j] <= R) - (L1 && D[k + 1][j] <= R ? 1 : 0) + (r0[j] <= R) + (r1 && r1[j] <= R ? 1 : 0);
+              const c = cnt[j] - (D[k][j] <= Rj[j]) - (L1 && D[k + 1][j] <= Rj[j] ? 1 : 0) + (r0[j] <= Rj[j]) + (r1 && r1[j] <= Rj[j] ? 1 : 0);
               if (c <= 0) good = false;
             }
             if (!good) continue;
             for (let j = 0; j < n; j++) {
-              cnt[j] += (r0[j] <= R) - (D[k][j] <= R);
-              if (L1) cnt[j] += (r1[j] <= R) - (D[k + 1][j] <= R);
+              cnt[j] += (r0[j] <= Rj[j]) - (D[k][j] <= Rj[j]);
+              if (L1) cnt[j] += (r1[j] <= Rj[j]) - (D[k + 1][j] <= Rj[j]);
             }
             D[k] = r0; if (L1) D[k + 1] = r1;
             W[k] = nw; legs[k] = { ...L0, b: nw }; if (L1) legs[k + 1] = { ...L1, a: nw };

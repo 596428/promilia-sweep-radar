@@ -128,6 +128,10 @@ class App:
     def speed(self):
         return self.settings.get("mount", 800) / 100.0
 
+    def mode(self):
+        """"target": only the chosen species lines (data/<code>_target.json); "all": every habitat."""
+        return "target" if self.settings.get("mode") == "target" else "all"
+
     def plan_info(self):
         return {c: {"speed": s.opts["speed"], "effective": s.eff, "stations": len(s.steps)} if s else None
                 for c, s in self.sweeps.items()}
@@ -135,9 +139,9 @@ class App:
     def load_sweeps(self):
         self.sweeps = {}
         for reg in self.regions:
-            ps = pick_plan_speed(reg.code, self.speed())
+            ps = pick_plan_speed(reg.code, self.speed(), self.mode())
             try:
-                self.sweeps[reg.code] = Sweep(reg, ps) if ps else None
+                self.sweeps[reg.code] = Sweep(reg, ps, self.mode()) if ps else None
             except Exception as e:
                 log(f"plan {reg.code} {ps}: {e}"); self.sweeps[reg.code] = None
 
@@ -232,6 +236,8 @@ class App:
         mb = tk.Menubutton(bar2, text="⚙ 메뉴", bg="#24392f", fg="#e4efe8", relief="flat", font=font(8))
         self.menu = tk.Menu(mb, tearoff=0)
         self.menu.add_command(label="탈것 속도 변경…", command=self.change_mount)
+        self.mode_var = tk.BooleanVar(value=self.mode() == "target")
+        self.menu.add_checkbutton(label="대상 키보만 보기 (5계열)", variable=self.mode_var, command=self.toggle_mode)
         self.menu.add_command(label="창 위치: 왼쪽/오른쪽 바꾸기", command=self.toggle_dock)
         self.menu.add_command(label="오늘 진행 초기화", command=lambda: self.do("reset"))
         self.menu.add_separator()
@@ -254,7 +260,7 @@ class App:
         self.ov = {"code": None, "img": None, "to": None, "dots": [], "ver": -1, "dyn": []}
         root.protocol("WM_DELETE_WINDOW", self.close)
         sp = {c: s.opts["speed"] for c, s in self.sweeps.items() if s}
-        if sp and self.speed() > max(plan_speeds(self.regions[0].code) or [0]) + 1e-6:
+        if sp and self.speed() > max(plan_speeds(self.regions[0].code, self.mode()) or [0]) + 1e-6:
             self.root.after(500, lambda: self.tkmsg("탈것 속도가 준비된 동선보다 빠릅니다. 가장 빠른 동선을 사용하며, 스캔 사이에 빈틈이 생길 수 있습니다."))
         check_update(lambda tag, url: setattr(self, "update_info", (tag, url)))
         root.after(300, self.ensure_visible)
@@ -292,6 +298,14 @@ class App:
             self.settings["mount"] = v; save_settings(self.settings)
             self.load_sweeps(); self.ov["code"] = None; self.redraw()
             self.ride.event("mount", mount=v, plans=self.plan_info())
+
+    def toggle_mode(self):
+        for s in self.sweeps.values():
+            if s is not None:
+                s.save()
+        self.settings["mode"] = "target" if self.mode_var.get() else "all"; save_settings(self.settings)
+        self.load_sweeps(); self.ov["code"] = None; self.redraw()
+        self.ride.event("mode", mode=self.settings["mode"], plans=self.plan_info())
 
     def show_summary(self):
         totals = {c: (s.reg.ko, int(s.scanned.sum()), int(s.skipped.sum()), len(s.clusters))
@@ -385,6 +399,14 @@ class App:
             mine = set(sw.resp[tgt].tolist()) if tgt < len(sw.steps) else set()
             for i, ((la, ln), sc_, sk) in enumerate(zip(sw.cl, scanned, skipped)):
                 px, py = to_px(la, ln)
+                if sw.boss[i]:                                     # boss: red square until visited
+                    b = q * 2.4
+                    if vis(px, py, b):
+                        cv.create_rectangle(px - b, py - b, px + b, py + b, outline="#ffffff", width=2,
+                                            fill="#55665c" if sc_ else ("#f0913a" if sk else "#e8452c"))
+                        if not (sc_ or sk):
+                            cv.create_text(px, py - b - 7 * ui, text="보스", fill="#ffffff", font=font(7, "bold"))
+                    continue
                 if vis(px, py, q * 1.5):
                     fill = "#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1")
                     qq = q * (1.5 if i in mine and not (sc_ or sk) else 1)
@@ -453,17 +475,21 @@ class App:
             self.top.geometry(f"{ow}x{oh}+{self.ov_x}+{max(0, (self.mon['height'] - oh) // 2)}")
             oc.create_image(0, 0, image=ov["img"], anchor="nw")
             q = 2.5 * ui
-            ov["dots"] = [oc.create_oval(*(lambda x, y: (x - q, y - q, x + q, y + q))(*to(la, ln)), fill="#7ee0a1", outline="#0b2016")
-                          for la, ln in sw.cl]
+            box = lambda x, y, s: (x - s, y - s, x + s, y + s)
+            ov["dots"] = [oc.create_rectangle(*box(*to(la, ln), q * 1.8), fill="#e8452c", outline="#ffffff") if bo else
+                          oc.create_oval(*box(*to(la, ln), q), fill="#7ee0a1", outline="#0b2016")
+                          for (la, ln), bo in zip(sw.cl, sw.boss)]
         tgt, scanned, skipped, ver = sw.snapshot()
         if ver != ov["ver"]:
-            for dot, sc_, sk, op in zip(ov["dots"], scanned, skipped, sw.optional):
-                if not (sc_ or sk) and op:
+            for dot, sc_, sk, op, bo in zip(ov["dots"], scanned, skipped, sw.optional, sw.boss):
+                if bo:
+                    oc.itemconfig(dot, fill="#55665c" if sc_ else ("#f0913a" if sk else "#e8452c"), outline="#ffffff")
+                elif not (sc_ or sk) and op:
                     oc.itemconfig(dot, fill="", outline="#7ee0a1")
                 else:
                     oc.itemconfig(dot, fill="#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1"), outline="#0b2016")
             ov["ver"] = ver
-            self.top.title(f"스윕 동선 전체 · {reg.ko} · 스캔 {int(scanned.sum())}/{len(scanned)} · 다음 #{min(tgt + 1, len(sw.steps))}")
+            self.top.title(f"{'대상 키보' if sw.mode == 'target' else '스윕'} 동선 전체 · {reg.ko} · 스캔 {int(scanned.sum())}/{len(scanned)} · 다음 #{min(tgt + 1, len(sw.steps))}")
         for i in ov["dyn"]:
             oc.delete(i)
         ov["dyn"] = []

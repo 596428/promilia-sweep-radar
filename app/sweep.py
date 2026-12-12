@@ -3,28 +3,30 @@ import glob, json, os, re, threading, time
 import numpy as np
 import cv2
 
-from .paths import DATA_DIR, PLAN_DIR, USER_DIR, log
+from .paths import DATA_DIR, PLAN_DIR, PLAN_TARGET_DIR, USER_DIR, log
 from . import core
 
 SAVE_EVERY = 2.0                                         # seconds between progress saves
 SCAN_SLACK_M = 1.0                                       # rounding slack (map coords are rounded to 0.1 unit)
 HEADING_N, HEADING_AGE, HEADING_HOLD = 5, 1.2, 1.0       # circular median of the last N readings within AGE s
+# mode -> (plan dir, habitat file data/<code>_<name>.json, progress file suffix)
+MODES = {"all": (PLAN_DIR, "kibo", ""), "target": (PLAN_TARGET_DIR, "target", "_target")}
 
 
-def plan_speeds(code):
+def plan_speeds(code, mode="all"):
     """Speeds (m/s) with a precomputed plan for a region."""
     out = []
-    for p in glob.glob(os.path.join(PLAN_DIR, f"{code}_*.json")):
+    for p in glob.glob(os.path.join(MODES[mode][0], f"{code}_*.json")):
         m = re.search(r"_(\d+(?:\.\d+)?)\.json$", p)
         if m:
             out.append(float(m.group(1)))
     return sorted(out)
 
 
-def pick_plan_speed(code, speed):
+def pick_plan_speed(code, speed, mode="all"):
     """The slowest planned speed that is not slower than the mount (a plan for a faster mount stays valid when
     riding slower). Falls back to the fastest plan."""
-    sp = plan_speeds(code)
+    sp = plan_speeds(code, mode)
     if not sp:
         return None
     ok = [s for s in sp if s >= speed - 1e-6]
@@ -85,15 +87,19 @@ class Sweep:
     next station  stations are only guides: each habitat belongs to the first route leg that covers it, and the next
                   station is the first one whose habitats are not all scanned or skipped.
     """
-    def __init__(self, reg, plan_speed):
-        self.reg = reg
-        with open(os.path.join(PLAN_DIR, f"{reg.code}_{plan_speed:.1f}.json"), encoding="utf-8") as f:
+    def __init__(self, reg, plan_speed, mode="all"):
+        self.reg, self.mode = reg, mode
+        plan_dir, data_name, suffix = MODES[mode]
+        with open(os.path.join(plan_dir, f"{reg.code}_{plan_speed:.1f}.json"), encoding="utf-8") as f:
             plan = json.load(f)
-        with open(os.path.join(DATA_DIR, f"{reg.code}_kibo.json"), encoding="utf-8") as f:
+        with open(os.path.join(DATA_DIR, f"{reg.code}_{data_name}.json"), encoding="utf-8") as f:
             kibo = json.load(f)
         self.plan = plan
         self.opts, self.eff, self.steps, self.clusters = plan["opts"], plan["effective"], plan["steps"], kibo["clusters"]
         self.cl = np.array([[c["lat"], c["lng"]] for c in self.clusters], float)
+        # a boss must be reached (fought), not just scanned: it counts only within its `reach` metres
+        self.boss = np.array([c.get("kind") == "boss" for c in self.clusters], bool)
+        self.reach = np.array([c.get("reach", np.inf) for c in self.clusters], float)
         self.st = np.array([[s["lat"], s["lng"]] for s in self.steps], float)
         self.legs = []                                   # (kind "ride"|"tp", from (lat, lng), to (lat, lng))
         for i, s in enumerate(self.steps):
@@ -103,13 +109,13 @@ class Sweep:
                 p = self.steps[i - 1]
                 self.legs.append(("ride", (p["lat"], p["lng"]), (s["lat"], s["lng"])))
         D = np.array([self._segdist(np.array(a), np.array(b)) for _, a, b in self.legs]) / reg.upm
-        cover = D <= self.eff + SCAN_SLACK_M
+        cover = D <= np.minimum(self.eff, self.reach) + SCAN_SLACK_M
         # habitats no leg covers are optional (far detours the planner left out): shown, never a station's job
         self.optional = ~cover.any(axis=0)
         owner = np.where(self.optional, -1, cover.argmax(axis=0))
         self.resp = [np.flatnonzero(owner == k) for k in range(len(self.steps))]
         self.sig = f"{len(self.steps)}:{self.opts['speed']}:{self.eff}"    # progress belongs to this exact plan
-        self.path = os.path.join(USER_DIR, f"progress_{reg.code}.json")
+        self.path = os.path.join(USER_DIR, f"progress_{reg.code}{suffix}.json")
         self.lock = threading.Lock()
         self.version, self.last_save, self.dirty = 0, 0.0, False
         self.scanned = np.zeros(len(self.clusters), bool)
@@ -161,7 +167,7 @@ class Sweep:
         with self.lock:
             self._expire()
             d = np.hypot(*(self.cl - np.array([lat, lng])).T) / self.reg.upm
-            new = ~self.scanned & (d <= self.eff_now(v) + SCAN_SLACK_M)
+            new = ~self.scanned & (d <= np.minimum(self.eff_now(v), self.reach) + SCAN_SLACK_M)
             if new.any():
                 self.scanned |= new
                 self._changed()
