@@ -35,6 +35,7 @@ Now **ride your mount** in the game and follow the **yellow line** on the radar.
 | **Green dot** | Habitat not checked yet (larger = current target) |
 | Grey dot | Habitat checked |
 | Orange dot | Habitat skipped |
+| Hollow green ring | Optional habitat (too far for the main route; counts if you pass by) |
 | White arrow | You and the direction you face |
 | Kibo icon | Special Kibo spotted on your minimap today |
 
@@ -46,13 +47,14 @@ Now **ride your mount** in the game and follow the **yellow line** on the radar.
 
 - **It keeps saying "미니맵 없음" (no minimap)** → check borderless windowed mode, 16:9 resolution, the game on the primary monitor, and that nothing covers the minimap.
 - **Changed mount** → **⚙ 메뉴 → 탈것 속도 변경** (change mount speed)
+- **How long did my ride take?** → **⚙ 메뉴 → 이번 주행 요약** (ride summary: riding time, distance, teleports). Ride log files: **⚙ 메뉴 → 주행 기록 폴더 열기** (open ride log folder; last 30 kept)
 - **The windows cover the game** → **⚙ 메뉴 → 창 위치** (window side), or drag them.
 - **Something went wrong** → **⚙ 메뉴 → 진단 파일 만들기** (make diagnostics file) and attach the zip from your Desktop to an [Issue](../../issues).
 - **Uninstall** → delete the program folder and `%LOCALAPPDATA%\PromiliaSweepRadar`.
 
 ## Safety (what it does / doesn't do)
 
-- Does: captures **only the minimap area** (top-left of the screen) and compares it with the map · shows its own windows · downloads public map tiles on first run · checks for a new version
+- Does: captures **only the minimap area** (top-left of the screen) and compares it with the map · shows its own windows · saves a ride log of minimap positions on your PC only · downloads public map tiles on first run · checks for a new version
 - Doesn't: read or write game memory or files, inject code, touch network packets, **press keys or move the mouse for you**, or need admin rights
 
 ## macOS

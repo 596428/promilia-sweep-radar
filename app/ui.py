@@ -6,11 +6,15 @@ import cv2
 from .paths import APP_NAME, VERSION, REPO, USER_DIR, SETTINGS_PATH, LOG_PATH, ensure_dirs, log
 from . import core, maps
 from .sweep import Sweep, HeadingFilter, player_heading, pick_plan_speed, plan_speeds, render_overview
+from .ridelog import RideLog, LOG_DIR as RIDE_DIR
 
 SPEED_WIN = 2.0                                          # seconds of straight-line displacement for the speed readout
 TELEPORT_MPS = 40.0                                      # faster than this is a jump, not movement
 LOST_HINT_S = 8.0                                        # show the setup hint after this long without the minimap
 INTERVAL = 0.25
+LOST_AFTER = 3.0                                         # seconds without a position before searching less often
+LOST_INTERVAL = 1.5                                      # whole-map search interval while the minimap is not found
+LOST_LONG, LOST_LONG_INTERVAL = 30.0, 4.0                # after this long (menus, game closed) search even less
 
 
 # ---------------------------------------------------------------- settings
@@ -105,6 +109,9 @@ class App:
         self.trail, self.hfilt = [], HeadingFilter()
         self.frames = collections.deque(maxlen=1500)     # recent frames for the diagnostics file (~6 min)
         self.last_crop, self.last_ok = None, time.time()
+        self.ride = RideLog({"version": VERSION, "screen": [self.mon["width"], self.mon["height"]],
+                             "mount": self.settings.get("mount"), "plans": self.plan_info()})
+        self.last_reg, self.last_tgt = None, {}
         self.update_info = None
         mon, ui = self.mon, max(1.0, self.mon["height"] / 1080)
         self.ui = ui
@@ -120,6 +127,10 @@ class App:
     # ---- data
     def speed(self):
         return self.settings.get("mount", 800) / 100.0
+
+    def plan_info(self):
+        return {c: {"speed": s.opts["speed"], "effective": s.eff, "stations": len(s.steps)} if s else None
+                for c, s in self.sweeps.items()}
 
     def load_sweeps(self):
         self.sweeps = {}
@@ -165,15 +176,28 @@ class App:
                     if st in ("track", "found"):
                         self.last_ok = t0
                         for kind, la, ln, scr, dist, xy in tr.detect(crop):
-                            tr.reg.seen.add(kind, la, ln, scr, dist)
+                            if tr.reg.seen.add(kind, la, ln, scr, dist):
+                                self.ride.event("sighting", reg=tr.reg.code, kind=kind, lat=round(float(la), 1),
+                                                lng=round(float(ln), 1), score=round(float(scr), 2))
                     v = self.speed_now(t0, st)
                     p = tr.map_pos()
                     sw = self.sweeps.get(p[0].code) if p is not None else None
+                    if p is not None and st in ("track", "found") and p[0].code != self.last_reg:
+                        self.last_reg = p[0].code; self.ride.event("region", reg=p[0].code)
                     if st == "track" and sw is not None:
+                        before = sw.scanned.copy()
                         sw.update(p[1], p[2], v)
-                    self.frames.append({"t": round(t0, 2), "st": st, "sc": round(float(sc), 3), "z": tr.z,
-                                        "reg": p[0].code if p else None, "lat": round(float(p[1]), 1) if p else None,
-                                        "lng": round(float(p[2]), 1) if p else None, "v": v and round(v, 2), "hd": hd and round(hd)})
+                        new = np.flatnonzero(sw.scanned & ~before)
+                        if len(new):
+                            self.ride.scans(p[0].code, new.tolist())
+                        if sw.target != self.last_tgt.get(p[0].code):
+                            self.last_tgt[p[0].code] = sw.target
+                            self.ride.event("target", reg=p[0].code, k=sw.target + 1)
+                    fr = {"t": round(t0, 2), "st": st, "sc": round(float(sc), 3), "z": tr.z,
+                          "reg": p[0].code if p else None, "lat": round(float(p[1]), 1) if p else None,
+                          "lng": round(float(p[2]), 1) if p else None, "v": v and round(v, 2), "hd": hd and round(hd)}
+                    self.frames.append(fr)
+                    self.ride.frame(fr, p[0].upm if p else None)
                 except Exception as e:
                     st, sc = "error", 0.0; log(f"worker error: {e}")
                 try:
@@ -181,7 +205,11 @@ class App:
                 except queue.Empty:
                     pass
                 self.out.put((st, sc, tr.map_pos(), v, hd))
-                self.stop.wait(max(0.05, INTERVAL - (time.time() - t0)))
+                # whole-map search is the expensive part: while the minimap is missing (menus, loading,
+                # game closed) run it less often so the radar does not keep the CPU busy
+                lost = t0 - self.last_ok
+                step = LOST_LONG_INTERVAL if lost > LOST_LONG else LOST_INTERVAL if lost > LOST_AFTER else INTERVAL
+                self.stop.wait(max(0.05, step - (time.time() - t0)))
 
     # ---- windows
     def build(self):
@@ -207,6 +235,8 @@ class App:
         self.menu.add_command(label="창 위치: 왼쪽/오른쪽 바꾸기", command=self.toggle_dock)
         self.menu.add_command(label="오늘 진행 초기화", command=lambda: self.do("reset"))
         self.menu.add_separator()
+        self.menu.add_command(label="이번 주행 요약", command=self.show_summary)
+        self.menu.add_command(label="주행 기록 폴더 열기", command=lambda: os.startfile(RIDE_DIR) if os.path.isdir(RIDE_DIR) else None)
         self.menu.add_command(label="진단 파일 만들기 (문제 제보용)", command=self.make_diag)
         self.menu.add_command(label="사용법 / 새 버전 확인", command=lambda: webbrowser.open(f"https://github.com/{REPO}"))
         self.menu.add_command(label=f"정보: v{VERSION}", state="disabled")
@@ -246,6 +276,7 @@ class App:
     def do(self, method):
         sw = self.cur()[1]
         if sw is not None:
+            self.ride.event(method, reg=sw.reg.code, k=sw.target + 1)
             getattr(sw, method)()
         self.redraw()
 
@@ -260,6 +291,12 @@ class App:
                     s.save()
             self.settings["mount"] = v; save_settings(self.settings)
             self.load_sweeps(); self.ov["code"] = None; self.redraw()
+            self.ride.event("mount", mount=v, plans=self.plan_info())
+
+    def show_summary(self):
+        totals = {c: (s.reg.ko, int(s.scanned.sum()), int(s.skipped.sum()), len(s.clusters))
+                  for c, s in self.sweeps.items() if s is not None}
+        self.tkmsg(self.ride.summary(totals))
 
     def toggle_dock(self):
         self.settings["dock"] = "left" if self.settings.get("dock", "right") != "left" else "right"
@@ -286,7 +323,13 @@ class App:
                         z.writestr("minimap.png", buf.tobytes())
                 if os.path.exists(LOG_PATH):
                     z.write(LOG_PATH, "log.txt")
-            self.tkmsg(f"진단 파일을 만들었습니다:\n{path}\n\n문제 제보 시 첨부해 주세요. (미니맵 영역 캡처 1장과 최근 위치 기록만 포함)")
+                if self.ride.path and os.path.exists(self.ride.path):
+                    self.ride.event("diag")                              # also flushes soon; read what is written
+                    with self.ride.lock:
+                        if self.ride.f:
+                            self.ride.f.flush()
+                    z.write(self.ride.path, "ride.jsonl")
+            self.tkmsg(f"진단 파일을 만들었습니다:\n{path}\n\n문제 제보 시 첨부해 주세요. (미니맵 영역 캡처 1장과 이번 실행의 위치 기록만 포함)")
         except Exception as e:
             log(f"diag failed: {e}"); self.tkmsg(f"진단 파일을 만들지 못했습니다: {e}")
 
@@ -345,7 +388,10 @@ class App:
                 if vis(px, py, q * 1.5):
                     fill = "#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1")
                     qq = q * (1.5 if i in mine and not (sc_ or sk) else 1)
-                    cv.create_oval(px - qq, py - qq, px + qq, py + qq, fill=fill, outline="#0b2016")
+                    if sw.optional[i] and not (sc_ or sk):          # optional: hollow ring, visit only if convenient
+                        cv.create_oval(px - qq, py - qq, px + qq, py + qq, outline="#7ee0a1", width=2)
+                    else:
+                        cv.create_oval(px - qq, py - qq, px + qq, py + qq, fill=fill, outline="#0b2016")
             r = 9 * ui
             for i, s in enumerate(sw.steps):
                 px, py = to_px(s["lat"], s["lng"])
@@ -411,8 +457,11 @@ class App:
                           for la, ln in sw.cl]
         tgt, scanned, skipped, ver = sw.snapshot()
         if ver != ov["ver"]:
-            for dot, sc_, sk in zip(ov["dots"], scanned, skipped):
-                oc.itemconfig(dot, fill="#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1"))
+            for dot, sc_, sk, op in zip(ov["dots"], scanned, skipped, sw.optional):
+                if not (sc_ or sk) and op:
+                    oc.itemconfig(dot, fill="", outline="#7ee0a1")
+                else:
+                    oc.itemconfig(dot, fill="#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1"), outline="#0b2016")
             ov["ver"] = ver
             self.top.title(f"스윕 동선 전체 · {reg.ko} · 스캔 {int(scanned.sum())}/{len(scanned)} · 다음 #{min(tgt + 1, len(sw.steps))}")
         for i in ov["dyn"]:
@@ -465,6 +514,7 @@ class App:
         for s in self.sweeps.values():
             if s is not None:
                 s.save()
+        self.ride.close()
         self.root.destroy()
 
     def run(self):

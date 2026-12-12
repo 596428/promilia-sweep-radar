@@ -4,6 +4,8 @@ import json, os, threading, time
 import numpy as np
 import cv2
 
+cv2.setNumThreads(2)                                     # leave the CPU to the game: matching needs no more
+
 from .paths import DATA_DIR, ICON_DIR, MAP_DIR, USER_DIR, log
 
 MAP = 8192

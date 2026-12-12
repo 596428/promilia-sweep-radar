@@ -104,7 +104,9 @@ class Sweep:
                 self.legs.append(("ride", (p["lat"], p["lng"]), (s["lat"], s["lng"])))
         D = np.array([self._segdist(np.array(a), np.array(b)) for _, a, b in self.legs]) / reg.upm
         cover = D <= self.eff + SCAN_SLACK_M
-        owner = np.where(cover.any(axis=0), cover.argmax(axis=0), D.argmin(axis=0))
+        # habitats no leg covers are optional (far detours the planner left out): shown, never a station's job
+        self.optional = ~cover.any(axis=0)
+        owner = np.where(self.optional, -1, cover.argmax(axis=0))
         self.resp = [np.flatnonzero(owner == k) for k in range(len(self.steps))]
         self.sig = f"{len(self.steps)}:{self.opts['speed']}:{self.eff}"    # progress belongs to this exact plan
         self.path = os.path.join(USER_DIR, f"progress_{reg.code}.json")
