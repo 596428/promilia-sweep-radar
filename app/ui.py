@@ -11,6 +11,7 @@ from .ridelog import RideLog, LOG_DIR as RIDE_DIR
 SPEED_WIN = 2.0                                          # seconds of straight-line displacement for the speed readout
 TELEPORT_MPS = 40.0                                      # faster than this is a jump, not movement
 LOST_HINT_S = 8.0                                        # show the setup hint after this long without the minimap
+OVERVIEW_MAX_H = 0.8                                     # overview window at most this share of the screen height
 INTERVAL = 0.25
 LOST_AFTER = 3.0                                         # seconds without a position before searching less often
 LOST_INTERVAL = 1.5                                      # whole-map search interval while the minimap is not found
@@ -221,7 +222,7 @@ class App:
         root = self.root
         size = self.size = int(330 * ui)
         ow = self.ow = int(min(mon["width"] * 0.26, 660 * ui))
-        right = self.settings.get("dock", "right") != "left"
+        right = self.ov_right = self.settings.get("dock", "right") != "left"
         self.ov_x = mon["width"] - ow - int(12 * ui) if right else int(12 * ui)
         rd_x = self.ov_x - size - int(16 * ui) if right else self.ov_x + ow + int(16 * ui)
         root.deiconify(); root.title(f"스윕 레이더 v{VERSION}"); root.attributes("-topmost", True); root.attributes("-alpha", 0.94)
@@ -468,11 +469,12 @@ class App:
         if sw is None:
             return
         if ov["code"] != reg.code:
-            img, to = render_overview(sw, ow)
+            img, to = render_overview(sw, ow, int(self.mon["height"] * OVERVIEW_MAX_H))
             oc.delete("all"); ov.update(code=reg.code, img=self.ImageTk.PhotoImage(img), to=to, ver=-1)
-            oh = img.size[1]
-            oc.config(width=ow, height=oh)
-            self.top.geometry(f"{ow}x{oh}+{self.ov_x}+{max(0, (self.mon['height'] - oh) // 2)}")
+            w, oh = img.size
+            x = self.ov_x + (ow - w if self.ov_right else 0)   # keep the edge next to the screen border in place
+            oc.config(width=w, height=oh)
+            self.top.geometry(f"{w}x{oh}+{x}+{max(0, (self.mon['height'] - oh) // 2)}")
             oc.create_image(0, 0, image=ov["img"], anchor="nw")
             q = 2.5 * ui
             box = lambda x, y, s: (x - s, y - s, x + s, y + s)

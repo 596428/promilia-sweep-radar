@@ -211,8 +211,9 @@ class Sweep:
         return not len(idx) or bool((scanned[idx] | skipped[idx]).all())
 
 
-def render_overview(sw, width):
-    """Static map of the whole sweep: route and numbered stations. Returns (PIL image, to_px(lat, lng))."""
+def render_overview(sw, width, max_height=None):
+    """Static map of the whole sweep: route and numbered stations, at most `width` wide and `max_height` tall (the
+    scale is kept equal on both axes, so a tall region gives a narrower image). Returns (PIL image, to_px(lat, lng))."""
     from PIL import Image, ImageDraw, ImageFont
     reg = sw.reg
     REF_K, MAP = core.REF_K, core.MAP
@@ -223,7 +224,9 @@ def render_overview(sw, width):
     box = (int(lng0 * REF_K), int((MAP - lat1) * REF_K), int(lng1 * REF_K), int((MAP - lat0) * REF_K))
     ss = 2
     k = width / (box[2] - box[0])
-    W, H = width * ss, int((box[3] - box[1]) * k) * ss
+    if max_height:
+        k = min(k, max_height / (box[3] - box[1]))
+    W, H = int((box[2] - box[0]) * k) * ss, int((box[3] - box[1]) * k) * ss
     img = reg.rgb.crop(box).resize((W, H), Image.LANCZOS)
     d = ImageDraw.Draw(img)
     to = lambda la, ln: (((ln * REF_K) - box[0]) * k * ss, (((MAP - la) * REF_K) - box[1]) * k * ss)
