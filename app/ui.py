@@ -237,7 +237,7 @@ class App:
         self.menu = tk.Menu(mb, tearoff=0)
         self.menu.add_command(label="탈것 속도 변경…", command=self.change_mount)
         self.mode_var = tk.BooleanVar(value=self.mode() == "target")
-        self.menu.add_checkbutton(label="대상 키보만 보기 (6계열)", variable=self.mode_var, command=self.toggle_mode)
+        self.menu.add_checkbutton(label="대상 키보만 보기 (7계열)", variable=self.mode_var, command=self.toggle_mode)
         self.menu.add_command(label="창 위치: 왼쪽/오른쪽 바꾸기", command=self.toggle_dock)
         self.menu.add_command(label="오늘 진행 초기화", command=lambda: self.do("reset"))
         self.menu.add_separator()

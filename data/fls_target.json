@@ -2,7 +2,7 @@
  "map": "tc-101000",
  "region": "fls",
  "source": "promilia.wiki interactive map data cn-3217420 (tc-100000, tc-101000): capturable_kibo spawners and boss points whose capture pool includes a target line",
- "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu; spawners merged within 20 m, bosses kept as single points",
+ "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu, smilebat; spawners merged within 20 m, bosses kept as single points",
  "unitsPerMeter": 3.2768,
  "lines": {
   "phantomfly": {
@@ -52,9 +52,17 @@
     "500135",
     "500137"
    ]
+  },
+  "smilebat": {
+   "ko": "스마일뱃",
+   "pets": [
+    "500179",
+    "500180",
+    "500181"
+   ]
   }
  },
- "spawners": 17,
+ "spawners": 20,
  "clusters": [
   {
    "kind": "boss",
@@ -369,6 +377,65 @@
    "i": 15,
    "lat": 6962.5,
    "lng": 2963.5
+  },
+  {
+   "kind": "spawner",
+   "x": 607.3,
+   "y": 235.1,
+   "z": -90.3,
+   "n": 1,
+   "ids": [
+    "4500009"
+   ],
+   "pets": [
+    "500180",
+    "500179"
+   ],
+   "lines": [
+    "smilebat"
+   ],
+   "i": 16,
+   "lat": 1834.1,
+   "lng": 4119.9
+  },
+  {
+   "kind": "spawner",
+   "x": 696.9,
+   "y": 240.2,
+   "z": 7.9,
+   "n": 1,
+   "ids": [
+    "4500017"
+   ],
+   "pets": [
+    "500181",
+    "500180"
+   ],
+   "lines": [
+    "smilebat"
+   ],
+   "i": 17,
+   "lat": 2155.8,
+   "lng": 4413.5
+  },
+  {
+   "kind": "spawner",
+   "x": 753.3,
+   "y": 209.7,
+   "z": 237.3,
+   "n": 1,
+   "ids": [
+    "4500033"
+   ],
+   "pets": [
+    "500180"
+   ],
+   "lines": [
+    "smilebat"
+   ],
+   "i": 18,
+   "lat": 2907.5,
+   "lng": 4598.3
   }
  ]
 }
