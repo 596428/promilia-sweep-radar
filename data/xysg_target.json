@@ -2,7 +2,7 @@
  "map": "tc-100000",
  "region": "xysg",
  "source": "promilia.wiki interactive map data cn-3217420 (tc-100000, tc-101000): capturable_kibo spawners and boss points whose capture pool includes a target line",
- "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek; spawners merged within 20 m, bosses kept as single points",
+ "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu; spawners merged within 20 m, bosses kept as single points",
  "unitsPerMeter": 3.901,
  "lines": {
   "phantomfly": {
@@ -45,9 +45,16 @@
     "500557",
     "500558"
    ]
+  },
+  "bangapsu": {
+   "ko": "반갑수",
+   "pets": [
+    "500135",
+    "500137"
+   ]
   }
  },
- "spawners": 41,
+ "spawners": 54,
  "clusters": [
   {
    "kind": "boss",
@@ -660,6 +667,222 @@
    "i": 30,
    "lat": 4077.7,
    "lng": 1656.3
+  },
+  {
+   "kind": "spawner",
+   "x": -17.9,
+   "y": 208.6,
+   "z": 352.5,
+   "n": 2,
+   "ids": [
+    "6101372",
+    "6101373"
+   ],
+   "pets": [
+    "500135",
+    "500137"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 31,
+   "lat": 5642.7,
+   "lng": 3983.2
+  },
+  {
+   "kind": "spawner",
+   "x": 34.7,
+   "y": 212.9,
+   "z": 342.5,
+   "n": 1,
+   "ids": [
+    "6101374"
+   ],
+   "pets": [
+    "500137",
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 32,
+   "lat": 5603.7,
+   "lng": 4188.4
+  },
+  {
+   "kind": "spawner",
+   "x": -77.4,
+   "y": 190.3,
+   "z": 348.9,
+   "n": 1,
+   "ids": [
+    "6101395"
+   ],
+   "pets": [
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 33,
+   "lat": 5628.7,
+   "lng": 3751.1
+  },
+  {
+   "kind": "spawner",
+   "x": -252.3,
+   "y": 145.3,
+   "z": 398,
+   "n": 1,
+   "ids": [
+    "6101426"
+   ],
+   "pets": [
+    "500137",
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 34,
+   "lat": 5820.2,
+   "lng": 3068.8
+  },
+  {
+   "kind": "spawner",
+   "x": -132.7,
+   "y": 117.6,
+   "z": 458.5,
+   "n": 1,
+   "ids": [
+    "6101476"
+   ],
+   "pets": [
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 35,
+   "lat": 6056.2,
+   "lng": 3535.4
+  },
+  {
+   "kind": "spawner",
+   "x": 1.2,
+   "y": 117.8,
+   "z": 435.8,
+   "n": 1,
+   "ids": [
+    "6101477"
+   ],
+   "pets": [
+    "500137",
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 36,
+   "lat": 5967.7,
+   "lng": 4057.7
+  },
+  {
+   "kind": "spawner",
+   "x": 13.2,
+   "y": 101.9,
+   "z": 462.2,
+   "n": 1,
+   "ids": [
+    "6101488"
+   ],
+   "pets": [
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 37,
+   "lat": 6070.7,
+   "lng": 4104.5
+  },
+  {
+   "kind": "spawner",
+   "x": 54.2,
+   "y": 213.6,
+   "z": 330.6,
+   "n": 1,
+   "ids": [
+    "6101489"
+   ],
+   "pets": [
+    "500137"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 38,
+   "lat": 5557.3,
+   "lng": 4264.5
+  },
+  {
+   "kind": "spawner",
+   "x": -259,
+   "y": 152.5,
+   "z": 340.6,
+   "n": 1,
+   "ids": [
+    "6101643"
+   ],
+   "pets": [
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 39,
+   "lat": 5596.3,
+   "lng": 3042.7
+  },
+  {
+   "kind": "spawner",
+   "x": -14.4,
+   "y": 190.9,
+   "z": 389.6,
+   "n": 2,
+   "ids": [
+    "6101657",
+    "6101658"
+   ],
+   "pets": [
+    "500135",
+    "500137"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 40,
+   "lat": 5787.5,
+   "lng": 3996.9
+  },
+  {
+   "kind": "spawner",
+   "x": -34.5,
+   "y": 225.6,
+   "z": 296.7,
+   "n": 1,
+   "ids": [
+    "6101660"
+   ],
+   "pets": [
+    "500135"
+   ],
+   "lines": [
+    "bangapsu"
+   ],
+   "i": 41,
+   "lat": 5425.1,
+   "lng": 3918.5
   }
  ]
 }

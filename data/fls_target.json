@@ -2,7 +2,7 @@
  "map": "tc-101000",
  "region": "fls",
  "source": "promilia.wiki interactive map data cn-3217420 (tc-100000, tc-101000): capturable_kibo spawners and boss points whose capture pool includes a target line",
- "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek; spawners merged within 20 m, bosses kept as single points",
+ "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu; spawners merged within 20 m, bosses kept as single points",
  "unitsPerMeter": 3.2768,
  "lines": {
   "phantomfly": {
@@ -44,6 +44,13 @@
    "pets": [
     "500557",
     "500558"
+   ]
+  },
+  "bangapsu": {
+   "ko": "반갑수",
+   "pets": [
+    "500135",
+    "500137"
    ]
   }
  },
