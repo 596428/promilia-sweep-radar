@@ -3,7 +3,7 @@ import os
 import sys
 
 APP_NAME = "PromiliaSweepRadar"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 REPO = "596428/promilia-sweep-radar"
 
 # Bundled resources: next to the source tree when run from source, inside the PyInstaller bundle when frozen.
