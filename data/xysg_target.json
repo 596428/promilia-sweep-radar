@@ -2,7 +2,7 @@
  "map": "tc-100000",
  "region": "xysg",
  "source": "promilia.wiki interactive map data cn-3217420 (tc-100000, tc-101000): capturable_kibo spawners and boss points whose capture pool includes a target line",
- "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu, smilebat; spawners merged within 20 m, bosses kept as single points",
+ "note": "target lines phantomfly, nightfall, freyzard, kingshark, heukbaek, bangapsu, smilebat, soundking, axolord; spawners merged within 20 m, bosses kept as single points",
  "unitsPerMeter": 3.901,
  "lines": {
   "phantomfly": {
@@ -60,9 +60,23 @@
     "500180",
     "500181"
    ]
+  },
+  "soundking": {
+   "ko": "사운드킹개굴",
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ]
+  },
+  "axolord": {
+   "ko": "악소로드",
+   "pets": [
+    "500206"
+   ]
   }
  },
- "spawners": 54,
+ "spawners": 82,
  "clusters": [
   {
    "kind": "boss",
@@ -891,6 +905,446 @@
    "i": 41,
    "lat": 5425.1,
    "lng": 3918.5
+  },
+  {
+   "kind": "boss",
+   "x": 425.6,
+   "y": 100.9,
+   "z": -471.8,
+   "n": 1,
+   "ids": [
+    "201081"
+   ],
+   "pets": [
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "reach": 20,
+   "i": 42,
+   "lat": 2427.2,
+   "lng": 5713.3
+  },
+  {
+   "kind": "spawner",
+   "x": 223.8,
+   "y": 175.1,
+   "z": -645.4,
+   "n": 1,
+   "ids": [
+    "6100361"
+   ],
+   "pets": [
+    "500368",
+    "500369"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 43,
+   "lat": 1750,
+   "lng": 4926.1
+  },
+  {
+   "kind": "spawner",
+   "x": 406.9,
+   "y": 101.3,
+   "z": -469,
+   "n": 1,
+   "ids": [
+    "6100363"
+   ],
+   "pets": [
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 44,
+   "lat": 2438.1,
+   "lng": 5640.4
+  },
+  {
+   "kind": "spawner",
+   "x": 459.9,
+   "y": 102.7,
+   "z": -444,
+   "n": 1,
+   "ids": [
+    "6100365"
+   ],
+   "pets": [
+    "500369"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 45,
+   "lat": 2535.7,
+   "lng": 5847.1
+  },
+  {
+   "kind": "spawner",
+   "x": 352.5,
+   "y": 124.6,
+   "z": -422.4,
+   "n": 1,
+   "ids": [
+    "6100400"
+   ],
+   "pets": [
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 46,
+   "lat": 2619.9,
+   "lng": 5428.2
+  },
+  {
+   "kind": "spawner",
+   "x": 334.9,
+   "y": 124.7,
+   "z": -387.9,
+   "n": 2,
+   "ids": [
+    "6100420",
+    "6101061"
+   ],
+   "pets": [
+    "500369",
+    "500368",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 47,
+   "lat": 2754.5,
+   "lng": 5359.5
+  },
+  {
+   "kind": "spawner",
+   "x": 464.6,
+   "y": 101.8,
+   "z": -385,
+   "n": 2,
+   "ids": [
+    "6100447",
+    "6101576"
+   ],
+   "pets": [
+    "500369",
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 48,
+   "lat": 2765.8,
+   "lng": 5865.5
+  },
+  {
+   "kind": "spawner",
+   "x": 407,
+   "y": 108.8,
+   "z": -553.5,
+   "n": 2,
+   "ids": [
+    "6100448",
+    "6100449"
+   ],
+   "pets": [
+    "500369"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 49,
+   "lat": 2108.5,
+   "lng": 5640.8
+  },
+  {
+   "kind": "spawner",
+   "x": 426.4,
+   "y": 109.2,
+   "z": -523.2,
+   "n": 2,
+   "ids": [
+    "6100450",
+    "6101063"
+   ],
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 50,
+   "lat": 2226.7,
+   "lng": 5716.5
+  },
+  {
+   "kind": "spawner",
+   "x": 282.1,
+   "y": 125.7,
+   "z": -368.9,
+   "n": 1,
+   "ids": [
+    "6101060"
+   ],
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 51,
+   "lat": 2828.6,
+   "lng": 5153.5
+  },
+  {
+   "kind": "spawner",
+   "x": -449.6,
+   "y": 137.7,
+   "z": -52,
+   "n": 1,
+   "ids": [
+    "6101079"
+   ],
+   "pets": [
+    "500369"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 52,
+   "lat": 4064.8,
+   "lng": 2299.2
+  },
+  {
+   "kind": "spawner",
+   "x": -519.3,
+   "y": 124.8,
+   "z": -111.9,
+   "n": 2,
+   "ids": [
+    "6101080",
+    "6101302"
+   ],
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 53,
+   "lat": 3831.1,
+   "lng": 2027.3
+  },
+  {
+   "kind": "spawner",
+   "x": -484.5,
+   "y": 122.8,
+   "z": 207.9,
+   "n": 2,
+   "ids": [
+    "6101218",
+    "6101219"
+   ],
+   "pets": [
+    "500369",
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 54,
+   "lat": 5078.6,
+   "lng": 2163
+  },
+  {
+   "kind": "spawner",
+   "x": -580.2,
+   "y": 103.4,
+   "z": 228.8,
+   "n": 1,
+   "ids": [
+    "6101277"
+   ],
+   "pets": [
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 55,
+   "lat": 5160.2,
+   "lng": 1789.7
+  },
+  {
+   "kind": "spawner",
+   "x": -412.7,
+   "y": 101.4,
+   "z": 290.7,
+   "n": 1,
+   "ids": [
+    "6101357"
+   ],
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 56,
+   "lat": 5401.6,
+   "lng": 2443.1
+  },
+  {
+   "kind": "spawner",
+   "x": 294.5,
+   "y": 217.1,
+   "z": 165.4,
+   "n": 1,
+   "ids": [
+    "6101406"
+   ],
+   "pets": [
+    "500368"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 57,
+   "lat": 4912.9,
+   "lng": 5201.9
+  },
+  {
+   "kind": "spawner",
+   "x": -67.6,
+   "y": 101.3,
+   "z": 547,
+   "n": 1,
+   "ids": [
+    "6101671"
+   ],
+   "pets": [
+    "500368",
+    "500369",
+    "500370"
+   ],
+   "lines": [
+    "soundking"
+   ],
+   "i": 58,
+   "lat": 6401.5,
+   "lng": 3789.3
+  },
+  {
+   "kind": "spawner",
+   "x": 410.1,
+   "y": 151.5,
+   "z": -183.7,
+   "n": 1,
+   "ids": [
+    "4500170"
+   ],
+   "pets": [
+    "500206"
+   ],
+   "lines": [
+    "axolord"
+   ],
+   "i": 59,
+   "lat": 3551.1,
+   "lng": 5652.9
+  },
+  {
+   "kind": "spawner",
+   "x": 637.4,
+   "y": 219.8,
+   "z": 11.1,
+   "n": 1,
+   "ids": [
+    "4500234"
+   ],
+   "pets": [
+    "500206"
+   ],
+   "lines": [
+    "axolord"
+   ],
+   "i": 60,
+   "lat": 4311,
+   "lng": 6539.5
+  },
+  {
+   "kind": "spawner",
+   "x": 437.9,
+   "y": 101.5,
+   "z": -255.1,
+   "n": 1,
+   "ids": [
+    "4500240"
+   ],
+   "pets": [
+    "500206"
+   ],
+   "lines": [
+    "axolord"
+   ],
+   "i": 61,
+   "lat": 3272.5,
+   "lng": 5761.3
+  },
+  {
+   "kind": "spawner",
+   "x": 171.9,
+   "y": 102.6,
+   "z": 477.8,
+   "n": 1,
+   "ids": [
+    "6101663"
+   ],
+   "pets": [
+    "500206"
+   ],
+   "lines": [
+    "axolord"
+   ],
+   "i": 62,
+   "lat": 6131.5,
+   "lng": 4723.6
+  },
+  {
+   "kind": "spawner",
+   "x": -210.7,
+   "y": 101.4,
+   "z": 511.8,
+   "n": 1,
+   "ids": [
+    "6101719"
+   ],
+   "pets": [
+    "500206"
+   ],
+   "lines": [
+    "axolord"
+   ],
+   "i": 63,
+   "lat": 6264.1,
+   "lng": 3231.1
   }
  ]
 }
