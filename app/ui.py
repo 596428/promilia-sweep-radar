@@ -5,7 +5,7 @@ import cv2
 
 from .paths import APP_NAME, VERSION, REPO, USER_DIR, SETTINGS_PATH, LOG_PATH, ensure_dirs, log
 from . import core, maps
-from .sweep import Sweep, HeadingFilter, player_heading, pick_plan_speed, plan_speeds, render_overview
+from .sweep import Sweep, HeadingFilter, player_heading, pick_plan_speed, plan_speeds, render_overview, MODES, MODE_LABELS
 from .ridelog import RideLog, LOG_DIR as RIDE_DIR
 
 SPEED_WIN = 2.0                                          # seconds of straight-line displacement for the speed readout
@@ -130,8 +130,10 @@ class App:
         return self.settings.get("mount", 800) / 100.0
 
     def mode(self):
-        """"target": only the chosen species lines (data/<code>_target.json); "all": every habitat."""
-        return "target" if self.settings.get("mode") == "target" else "all"
+        """"all": every habitat; "target": the chosen species lines (data/<code>_target.json);
+        "frog": the 사운드킹개굴 line alone (data/<code>_target_frog.json)."""
+        m = self.settings.get("mode")
+        return m if m in MODES else "all"
 
     def plan_info(self):
         return {c: {"speed": s.opts["speed"], "effective": s.eff, "stations": len(s.steps)} if s else None
@@ -237,8 +239,10 @@ class App:
         mb = tk.Menubutton(bar2, text="⚙ 메뉴", bg="#24392f", fg="#e4efe8", relief="flat", font=font(8))
         self.menu = tk.Menu(mb, tearoff=0)
         self.menu.add_command(label="탈것 속도 변경…", command=self.change_mount)
-        self.mode_var = tk.BooleanVar(value=self.mode() == "target")
-        self.menu.add_checkbutton(label="대상 키보만 보기 (9계열)", variable=self.mode_var, command=self.toggle_mode)
+        self.mode_var = tk.StringVar(value=self.mode())
+        for m, (label, _) in MODE_LABELS.items():
+            self.menu.add_radiobutton(label=f"동선: {label}", value=m, variable=self.mode_var, command=self.toggle_mode)
+        self.menu.add_separator()
         self.menu.add_command(label="창 위치: 왼쪽/오른쪽 바꾸기", command=self.toggle_dock)
         self.menu.add_command(label="오늘 진행 초기화", command=lambda: self.do("reset"))
         self.menu.add_separator()
@@ -304,7 +308,7 @@ class App:
         for s in self.sweeps.values():
             if s is not None:
                 s.save()
-        self.settings["mode"] = "target" if self.mode_var.get() else "all"; save_settings(self.settings)
+        self.settings["mode"] = self.mode_var.get(); save_settings(self.settings)
         self.load_sweeps(); self.ov["code"] = None; self.redraw()
         self.ride.event("mode", mode=self.settings["mode"], plans=self.plan_info())
 
@@ -491,7 +495,7 @@ class App:
                 else:
                     oc.itemconfig(dot, fill="#55665c" if sc_ else ("#f0913a" if sk else "#7ee0a1"), outline="#0b2016")
             ov["ver"] = ver
-            self.top.title(f"{'대상 키보' if sw.mode == 'target' else '스윕'} 동선 전체 · {reg.ko} · 스캔 {int(scanned.sum())}/{len(scanned)} · 다음 #{min(tgt + 1, len(sw.steps))}")
+            self.top.title(f"{MODE_LABELS[sw.mode][1]} 동선 전체 · {reg.ko} · 스캔 {int(scanned.sum())}/{len(scanned)} · 다음 #{min(tgt + 1, len(sw.steps))}")
         for i in ov["dyn"]:
             oc.delete(i)
         ov["dyn"] = []

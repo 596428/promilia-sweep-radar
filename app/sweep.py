@@ -3,14 +3,17 @@ import glob, json, os, re, threading, time
 import numpy as np
 import cv2
 
-from .paths import DATA_DIR, PLAN_DIR, PLAN_TARGET_DIR, USER_DIR, log
+from .paths import DATA_DIR, PLAN_DIR, PLAN_TARGET_DIR, PLAN_TARGET_FROG_DIR, USER_DIR, log
 from . import core
 
 SAVE_EVERY = 2.0                                         # seconds between progress saves
 SCAN_SLACK_M = 1.0                                       # rounding slack (map coords are rounded to 0.1 unit)
 HEADING_N, HEADING_AGE, HEADING_HOLD = 5, 1.2, 1.0       # circular median of the last N readings within AGE s
 # mode -> (plan dir, habitat file data/<code>_<name>.json, progress file suffix)
-MODES = {"all": (PLAN_DIR, "kibo", ""), "target": (PLAN_TARGET_DIR, "target", "_target")}
+MODES = {"all": (PLAN_DIR, "kibo", ""), "target": (PLAN_TARGET_DIR, "target", "_target"),
+         "frog": (PLAN_TARGET_FROG_DIR, "target_frog", "_target_frog")}
+# mode -> (menu label, window title prefix)
+MODE_LABELS = {"all": ("전체 서식지", "스윕"), "target": ("대상 키보 (8계열)", "대상 키보"), "frog": ("사운드킹개굴", "사운드킹개굴")}
 
 
 def plan_speeds(code, mode="all"):

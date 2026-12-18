@@ -11,6 +11,7 @@ RES_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.dirname(os.p
 DATA_DIR = os.path.join(RES_DIR, "data")
 PLAN_DIR = os.path.join(DATA_DIR, "plans")
 PLAN_TARGET_DIR = os.path.join(DATA_DIR, "plans_target")   # target-species mode (dev/targets.js)
+PLAN_TARGET_FROG_DIR = os.path.join(DATA_DIR, "plans_target_frog")   # 사운드킹개굴 line on its own
 ICON_DIR = os.path.join(RES_DIR, "assets", "icons")
 
 # The user's data: settings, downloaded maps, today's progress, sightings, error log.
