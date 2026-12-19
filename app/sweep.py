@@ -13,7 +13,7 @@ HEADING_N, HEADING_AGE, HEADING_HOLD = 5, 1.2, 1.0       # circular median of th
 MODES = {"all": (PLAN_DIR, "kibo", ""), "target": (PLAN_TARGET_DIR, "target", "_target"),
          "frog": (PLAN_TARGET_FROG_DIR, "target_frog", "_target_frog")}
 # mode -> (menu label, window title prefix)
-MODE_LABELS = {"all": ("전체 서식지", "스윕"), "target": ("대상 키보 (8계열)", "대상 키보"), "frog": ("사운드킹개굴", "사운드킹개굴")}
+MODE_LABELS = {"all": ("전체 서식지", "스윕"), "target": ("대상 키보 (7계열)", "대상 키보"), "frog": ("사운드킹개굴", "사운드킹개굴")}
 
 
 def plan_speeds(code, mode="all"):
